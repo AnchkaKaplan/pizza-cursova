@@ -18,4 +18,8 @@ class PickupLocation(models.Model):
         ]
 
     def __str__(self):
-        return self.number
+        if self.location_type == "counter":
+            return "Прилавок"
+        if self.number == "legacy_dine_in":
+            return "Стол не указан"
+        return f"Стол {self.number}"

@@ -3,6 +3,7 @@ from django.http import JsonResponse
 from django.views.decorators.http import require_GET
 
 from core.db import get_connection
+from pizzerias.models import PickupLocation
 
 
 @require_GET
@@ -66,3 +67,15 @@ def menu_item_detail(request, pizzeria_id, item_id):
             )
             item["ingredients"] = cur.fetchall()
         return JsonResponse(item)
+
+
+@require_GET
+def pickup_location_list(request, pizzeria_id):
+    locations = (
+        PickupLocation.objects.filter(pizzeria_id=pizzeria_id)
+        .exclude(number="legacy_dine_in")
+        .order_by("location_type", "id")
+    )
+    return JsonResponse({
+        "items": [{"id": location.id, "name": str(location)} for location in locations],
+    })

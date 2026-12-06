@@ -1,9 +1,10 @@
 from django.core.validators import RegexValidator
 from django.utils import timezone
 from django.db import models
-
+from django.conf import settings
 
 class Customer(models.Model):
+    user = models.OneToOneField(settings.AUTH_USER_MODEL,on_delete=models.SET_NULL,null=True,blank=True,related_name="customer_profile",)
     loyalty_status = models.ForeignKey("customers.LoyaltyStatus", on_delete=models.PROTECT, related_name="customers")
     first_name = models.CharField(max_length=64)
     last_name = models.CharField(max_length=64)
