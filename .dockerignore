@@ -1,0 +1,8 @@
+.git
+.idea
+.venv
+**/__pycache__
+.env
+.pizza-local.json
+*.dump
+curl_response

@@ -1,0 +1,41 @@
+services:
+  db:
+    image: postgres:18
+    environment:
+      POSTGRES_DB: pizza
+      POSTGRES_USER: pizza
+      POSTGRES_PASSWORD: ${PIZZA_DB_PASSWORD:-pizza-local-demo}
+    volumes:
+      - pizza_data:/var/lib/postgresql
+      - type: bind
+        source: ./pizza.dump
+        target: /restore/pizza.dump
+        read_only: true
+        bind:
+          create_host_path: false
+      - ./docker/restore-db.sh:/docker-entrypoint-initdb.d/10-restore-db.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "PGPASSWORD=$$POSTGRES_PASSWORD psql -h 127.0.0.1 -U $$POSTGRES_USER -d $$POSTGRES_DB -Atqc 'SELECT 1 FROM django_migrations LIMIT 1' | grep -qx 1"]
+      interval: 3s
+      timeout: 5s
+      retries: 40
+
+  web:
+    build: .
+    environment:
+      DJANGO_DEBUG: "1"
+      DJANGO_ALLOWED_HOSTS: localhost,127.0.0.1
+      DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:-}
+      POSTGRES_DB: pizza
+      POSTGRES_USER: pizza
+      POSTGRES_PASSWORD: ${PIZZA_DB_PASSWORD:-pizza-local-demo}
+      POSTGRES_HOST: db
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${PIZZA_HTTP_PORT:-8000}:8000"
+    command: sh -c "python manage.py migrate --noinput && python manage.py runserver 0.0.0.0:8000 --noreload"
+
+volumes:
+  pizza_data:

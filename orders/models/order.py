@@ -24,6 +24,8 @@ class Order(models.Model):
         "pizzerias.PickupLocation", on_delete=models.PROTECT, related_name="orders", null=True, blank=True,
     )
     promotion = models.ForeignKey("promotions.Promotion", on_delete=models.PROTECT, related_name="orders", null=True, blank=True)
+    discount_amount = models.DecimalField(max_digits=30, decimal_places=2, default=0)
+    stock_used = models.JSONField(default=dict, editable=False)
     ordered_at = models.DateTimeField(default=timezone.now)
     served_at = models.DateTimeField(null=True, blank=True)
 
